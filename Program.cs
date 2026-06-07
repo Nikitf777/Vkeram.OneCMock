@@ -18,6 +18,14 @@ public class Program
                 options.JsonSerializerOptions.PropertyNameCaseInsensitive = true;
             });
 
+        builder.Services.AddCors(options =>
+        {
+            options.AddDefaultPolicy(policy =>
+                policy.AllowAnyOrigin()
+                      .AllowAnyHeader()
+                      .AllowAnyMethod());
+        });
+
         builder.Services.AddDbContext<AppDbContext>(options =>
             options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection")));
 
@@ -28,6 +36,8 @@ public class Program
             var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
             DbInitializer.SeedAsync(db).Wait();
         }
+
+        app.UseCors();
 
         app.Use(async (context, next) =>
         {
