@@ -19,20 +19,20 @@ public class BuyersController : ControllerBase
     public async Task<IActionResult> GetAll()
     {
         var buyers = await _db.Buyers
-            .Select(b => new { b.Id, b.Name })
+            .Select(b => new { Id = b.Id.ToString(), b.Name })
             .ToListAsync();
         return Ok(buyers);
     }
 
     [HttpGet("/demo/hs/buyers/{id}")]
-    public async Task<IActionResult> GetById(string id)
+    public async Task<IActionResult> GetById(int id)
     {
         var buyer = await _db.Buyers.FindAsync(id);
         if (buyer == null)
             return NotFound();
         return Ok(new
         {
-            buyer.Id,
+            Id = buyer.Id.ToString(),
             buyer.Name,
             buyer.Phone,
             buyer.Email,
@@ -45,7 +45,6 @@ public class BuyersController : ControllerBase
     {
         var buyer = new Buyer
         {
-            Id = request.Id ?? Guid.NewGuid().ToString(),
             Name = request.Name,
             Phone = request.Phone,
             Email = request.Email,
@@ -53,11 +52,18 @@ public class BuyersController : ControllerBase
         };
         _db.Buyers.Add(buyer);
         await _db.SaveChangesAsync();
-        return Ok(buyer);
+        return Ok(new
+        {
+            Id = buyer.Id.ToString(),
+            buyer.Name,
+            buyer.Phone,
+            buyer.Email,
+            buyer.Address
+        });
     }
 
     [HttpPut("/demo/hs/buyers/{id}")]
-    public async Task<IActionResult> Update(string id, [FromBody] UpdateBuyerRequest request)
+    public async Task<IActionResult> Update(int id, [FromBody] UpdateBuyerRequest request)
     {
         var buyer = await _db.Buyers.FindAsync(id);
         if (buyer == null)
@@ -71,11 +77,18 @@ public class BuyersController : ControllerBase
         if (request.Address != null)
             buyer.Address = request.Address;
         await _db.SaveChangesAsync();
-        return Ok(buyer);
+        return Ok(new
+        {
+            Id = buyer.Id.ToString(),
+            buyer.Name,
+            buyer.Phone,
+            buyer.Email,
+            buyer.Address
+        });
     }
 
     [HttpDelete("/demo/hs/buyers/{id}")]
-    public async Task<IActionResult> Delete(string id)
+    public async Task<IActionResult> Delete(int id)
     {
         var buyer = await _db.Buyers.FindAsync(id);
         if (buyer == null)
@@ -88,7 +101,6 @@ public class BuyersController : ControllerBase
 
 public class CreateBuyerRequest
 {
-    public string? Id { get; set; }
     public string Name { get; set; } = string.Empty;
     public string? Phone { get; set; }
     public string? Email { get; set; }

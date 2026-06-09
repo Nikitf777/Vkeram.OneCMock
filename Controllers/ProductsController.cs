@@ -19,17 +19,17 @@ public class ProductsController : ControllerBase
     public async Task<IActionResult> GetAll()
     {
         var products = await _db.Products
-            .Select(p => new { p.Id, p.Name, p.Vat })
+            .Select(p => new { Id = p.Id.ToString(), p.Name, p.Vat })
             .ToListAsync();
         return Ok(products);
     }
 
     [HttpGet("/demo/hs/products/{id}")]
-    public async Task<IActionResult> GetById(string id)
+    public async Task<IActionResult> GetById(int id)
     {
         var product = await _db.Products
             .Where(p => p.Id == id)
-            .Select(p => new { p.Id, p.Name, p.Vat })
+            .Select(p => new { Id = p.Id.ToString(), p.Name, p.Vat })
             .FirstOrDefaultAsync();
         if (product == null)
             return NotFound();
@@ -41,17 +41,16 @@ public class ProductsController : ControllerBase
     {
         var product = new Product
         {
-            Id = request.Id ?? Guid.NewGuid().ToString(),
             Name = request.Name,
             Vat = request.Vat ?? "20%"
         };
         _db.Products.Add(product);
         await _db.SaveChangesAsync();
-        return Ok(product);
+        return Ok(new { Id = product.Id.ToString(), product.Name, product.Vat });
     }
 
     [HttpPut("/demo/hs/products/{id}")]
-    public async Task<IActionResult> Update(string id, [FromBody] UpdateProductRequest request)
+    public async Task<IActionResult> Update(int id, [FromBody] UpdateProductRequest request)
     {
         var product = await _db.Products.FindAsync(id);
         if (product == null)
@@ -61,11 +60,11 @@ public class ProductsController : ControllerBase
         if (request.Vat != null)
             product.Vat = request.Vat;
         await _db.SaveChangesAsync();
-        return Ok(product);
+        return Ok(new { Id = product.Id.ToString(), product.Name, product.Vat });
     }
 
     [HttpDelete("/demo/hs/products/{id}")]
-    public async Task<IActionResult> Delete(string id)
+    public async Task<IActionResult> Delete(int id)
     {
         var product = await _db.Products.FindAsync(id);
         if (product == null)
@@ -78,7 +77,6 @@ public class ProductsController : ControllerBase
 
 public class CreateProductRequest
 {
-    public string? Id { get; set; }
     public string Name { get; set; } = string.Empty;
     public string? Vat { get; set; }
 }

@@ -20,7 +20,7 @@ public class BillsControllerTests : BaseIntegrationTest
             BuyerId = buyerId,
             Products = new[]
             {
-                new { Id = "a1b2c3d4-e5f6-7890-abcd-ef1234567890", Quantity = 100, Price = 25.5m, DiscountPercent = 5 }
+                new { Id = "1", Quantity = 100, Price = 25.5m, DiscountPercent = 5 }
             }
         };
 
@@ -36,10 +36,10 @@ public class BillsControllerTests : BaseIntegrationTest
     {
         var request = new
         {
-            BuyerId = "nonexistent-buyer",
+            BuyerId = "99999",
             Products = new[]
             {
-                new { Id = "a1b2c3d4-e5f6-7890-abcd-ef1234567890", Quantity = 10, Price = 100m, DiscountPercent = 0 }
+                new { Id = "1", Quantity = 10, Price = 100m, DiscountPercent = 0 }
             }
         };
         var response = await _client.PostAsJsonAsync("/demo/hs/bills/create", request);
@@ -63,7 +63,7 @@ public class BillsControllerTests : BaseIntegrationTest
     [Fact]
     public async Task GetBillStatus_NonExistingBill_Returns404()
     {
-        var response = await _client.GetAsync("/demo/hs/bills/nonexistent");
+        var response = await _client.GetAsync("/demo/hs/bills/99999");
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
 
@@ -92,7 +92,7 @@ public class BillsControllerTests : BaseIntegrationTest
     {
         var request = new
         {
-            BillId = "nonexistent",
+            BillId = "99999",
             PaymentStatus = "Оплачен",
             ShipmentStatus = "Отгружен"
         };
@@ -144,7 +144,7 @@ public class BillsControllerTests : BaseIntegrationTest
     [Fact]
     public async Task Delete_NonExistingBill_Returns404()
     {
-        var response = await _client.DeleteAsync("/demo/hs/bills/nonexistent");
+        var response = await _client.DeleteAsync("/demo/hs/bills/99999");
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
 
@@ -159,7 +159,7 @@ public class BillsControllerTests : BaseIntegrationTest
             BuyerId = buyerId,
             Products = new[]
             {
-                new { Id = "a1b2c3d4-e5f6-7890-abcd-ef1234567890", Quantity = 50, Price = 30m, DiscountPercent = 3 }
+                new { Id = "1", Quantity = 50, Price = 30m, DiscountPercent = 3 }
             }
         };
         var response = await _client.PostAsJsonAsync("/demo/hs/bills/create", request);

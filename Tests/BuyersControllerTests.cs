@@ -37,7 +37,7 @@ public class BuyersControllerTests : BaseIntegrationTest
     [Fact]
     public async Task GetById_NonExistingBuyer_Returns404()
     {
-        var response = await _client.GetAsync("/demo/hs/buyers/nonexistent");
+        var response = await _client.GetAsync("/demo/hs/buyers/99999");
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
 
@@ -87,7 +87,7 @@ public class BuyersControllerTests : BaseIntegrationTest
     [Fact]
     public async Task Delete_NonExistingBuyer_Returns404()
     {
-        var response = await _client.DeleteAsync("/demo/hs/buyers/nonexistent");
+        var response = await _client.DeleteAsync("/demo/hs/buyers/99999");
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
 }

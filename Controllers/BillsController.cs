@@ -18,17 +18,20 @@ public class BillsController : ControllerBase
     [HttpPost("/demo/hs/bills/create")]
     public async Task<IActionResult> Create([FromBody] CreateBillRequest request)
     {
-        var buyer = await _db.Buyers.FindAsync(request.BuyerId);
+        if (!int.TryParse(request.BuyerId, out var buyerId))
+            return BadRequest(new { error = "Invalid BuyerId" });
+
+        var buyer = await _db.Buyers.FindAsync(buyerId);
         if (buyer == null)
             return BadRequest(new { error = "Buyer not found" });
 
         var bill = new Bill
         {
-            BuyerId = request.BuyerId,
+            BuyerId = buyerId,
             Buyer = buyer.Name,
             Items = request.Products.Select(p => new BillItem
             {
-                ProductId = p.Id,
+                ProductId = int.TryParse(p.Id, out var productId) ? productId : 0,
                 Quantity = p.Quantity,
                 Price = p.Price,
                 DiscountPercent = p.DiscountPercent
@@ -36,19 +39,19 @@ public class BillsController : ControllerBase
         };
         _db.Bills.Add(bill);
         await _db.SaveChangesAsync();
-        return Ok(new { bill.Id });
+        return Ok(new { Id = bill.Id.ToString() });
     }
 
     [HttpGet("/demo/hs/bills/{billId}")]
-    public async Task<IActionResult> GetStatus(string billId)
+    public async Task<IActionResult> GetStatus(int billId)
     {
         var bill = await _db.Bills.FindAsync(billId);
         if (bill == null)
             return NotFound();
         return Ok(new
         {
-            bill.Id,
-            bill.BuyerId,
+            Id = bill.Id.ToString(),
+            BuyerId = bill.BuyerId.ToString(),
             bill.Buyer,
             bill.PaymentStatus,
             bill.ShipmentStatus
@@ -58,7 +61,10 @@ public class BillsController : ControllerBase
     [HttpPut("/demo/hs/bills/status")]
     public async Task<IActionResult> UpdateStatus([FromBody] UpdateBillStatusRequest request)
     {
-        var bill = await _db.Bills.FindAsync(request.BillId);
+        if (!int.TryParse(request.BillId, out var billId))
+            return BadRequest(new { error = "Invalid BillId" });
+
+        var bill = await _db.Bills.FindAsync(billId);
         if (bill == null)
             return NotFound();
         bill.PaymentStatus = request.PaymentStatus;
@@ -74,16 +80,16 @@ public class BillsController : ControllerBase
             .Include(b => b.Items)
             .Select(b => new
             {
-                b.Id,
-                b.BuyerId,
+                Id = b.Id.ToString(),
+                BuyerId = b.BuyerId.ToString(),
                 b.Buyer,
                 b.PaymentStatus,
                 b.ShipmentStatus,
                 b.CreatedAt,
                 Items = b.Items.Select(i => new
                 {
-                    i.Id,
-                    i.ProductId,
+                    Id = i.Id.ToString(),
+                    ProductId = i.ProductId.ToString(),
                     i.Quantity,
                     i.Price,
                     i.DiscountPercent
@@ -94,17 +100,20 @@ public class BillsController : ControllerBase
     }
 
     [HttpPut("/demo/hs/bills/{id}")]
-    public async Task<IActionResult> Update(string id, [FromBody] UpdateBillRequest request)
+    public async Task<IActionResult> Update(int id, [FromBody] UpdateBillRequest request)
     {
         var bill = await _db.Bills.Include(b => b.Items).FirstOrDefaultAsync(b => b.Id == id);
         if (bill == null)
             return NotFound();
         if (request.BuyerId != null)
         {
-            var buyer = await _db.Buyers.FindAsync(request.BuyerId);
+            if (!int.TryParse(request.BuyerId, out var buyerId))
+                return BadRequest(new { error = "Invalid BuyerId" });
+
+            var buyer = await _db.Buyers.FindAsync(buyerId);
             if (buyer == null)
                 return BadRequest(new { error = "Buyer not found" });
-            bill.BuyerId = request.BuyerId;
+            bill.BuyerId = buyerId;
             bill.Buyer = buyer.Name;
         }
         if (request.PaymentStatus != null)
@@ -116,7 +125,7 @@ public class BillsController : ControllerBase
             _db.BillItems.RemoveRange(bill.Items);
             bill.Items = request.Products.Select(p => new BillItem
             {
-                ProductId = p.Id,
+                ProductId = int.TryParse(p.Id, out var productId) ? productId : 0,
                 Quantity = p.Quantity,
                 Price = p.Price,
                 DiscountPercent = p.DiscountPercent,
@@ -128,7 +137,7 @@ public class BillsController : ControllerBase
     }
 
     [HttpDelete("/demo/hs/bills/{id}")]
-    public async Task<IActionResult> Delete(string id)
+    public async Task<IActionResult> Delete(int id)
     {
         var bill = await _db.Bills.Include(b => b.Items).FirstOrDefaultAsync(b => b.Id == id);
         if (bill == null)

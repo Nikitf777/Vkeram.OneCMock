@@ -36,7 +36,7 @@ public class ProductsControllerTests : BaseIntegrationTest
     [Fact]
     public async Task GetById_NonExistingProduct_Returns404()
     {
-        var response = await _client.GetAsync("/demo/hs/products/nonexistent-id");
+        var response = await _client.GetAsync("/demo/hs/products/99999");
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
 
@@ -50,17 +50,6 @@ public class ProductsControllerTests : BaseIntegrationTest
         Assert.NotNull(product);
         Assert.Equal("Тестовый товар", product.Name);
         Assert.Equal("18%", product.Vat);
-    }
-
-    [Fact]
-    public async Task Create_WithCustomId_ReturnsProductWithId()
-    {
-        var customId = "custom-id-123";
-        var request = new { Id = customId, Name = "Товар с ID", Vat = "10%" };
-        var response = await _client.PostAsJsonAsync("/demo/hs/products", request);
-        response.EnsureSuccessStatusCode();
-        var product = await response.Content.ReadFromJsonAsync<ProductResponse>();
-        Assert.Equal(customId, product!.Id);
     }
 
     [Fact]
@@ -83,7 +72,7 @@ public class ProductsControllerTests : BaseIntegrationTest
     [Fact]
     public async Task Update_NonExistingProduct_Returns404()
     {
-        var response = await _client.PutAsJsonAsync("/demo/hs/products/nonexistent",
+        var response = await _client.PutAsJsonAsync("/demo/hs/products/99999",
             new { Name = "test" });
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
@@ -105,7 +94,7 @@ public class ProductsControllerTests : BaseIntegrationTest
     [Fact]
     public async Task Delete_NonExistingProduct_Returns404()
     {
-        var response = await _client.DeleteAsync("/demo/hs/products/nonexistent");
+        var response = await _client.DeleteAsync("/demo/hs/products/99999");
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
 
